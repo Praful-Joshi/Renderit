@@ -7,7 +7,7 @@ View glTF/GLB, OBJ, FBX, STL, and Collada models directly inside VS Code — sin
 [![CI](https://github.com/Praful-Joshi/Renderit/actions/workflows/test-vscode-extension.yml/badge.svg)](https://github.com/Praful-Joshi/Renderit/actions/workflows/test-vscode-extension.yml)
 [![License: MIT](https://img.shields.io/github/license/Praful-Joshi/Renderit)](LICENSE)
 
-**[VS Code Marketplace](#)** · **[Try the web viewer](https://praful-joshi.github.io/Renderit/)** · **[Quickstart](#quickstart)**
+**[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=PrafulJoshi.renderit-vscode&ssr=false#overview)** · **[Try the web viewer](https://praful-joshi.github.io/Renderit/)** · **[Quickstart](#quickstart)**
 
 <img src="docs/images/zip_support.gif" alt="Renderit's viewer, shown here on the web — same rendering core the VS Code extension embeds" width="800">
 

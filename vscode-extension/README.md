@@ -16,15 +16,15 @@ View glTF/GLB, OBJ, FBX, STL, and Collada models directly inside VS Code - singl
 
 **Open a zip archive** — right-click a zip containing a model and its textures, choose **Open with Renderit**; textures resolve automatically whether they're flat or nested in subfolders.
 
-![Opening a zip archive in Renderit](docs/images/zip_support.gif)
+![Opening a zip archive in Renderit](https://raw.githubusercontent.com/Praful-Joshi/Renderit/main/vscode-extension/docs/images/zip_support.gif)
 
 **Open a folder** — right-click a folder containing a model and its textures, choose **Open with Renderit**; textures resolve automatically whether they're flat or nested in subfolders.
 
-![Opening a folder of model and textures in Renderit](docs/images/folder_support.gif)
+![Opening a folder of model and textures in Renderit](https://raw.githubusercontent.com/Praful-Joshi/Renderit/main/vscode-extension/docs/images/folder_support.gif)
 
 **Open a single file** — double-click (or single-click) any supported file in the Explorer; it opens straight into a Renderit tab, no dialog.
 
-![Opening a single model file in Renderit](docs/images/individual_file_support.gif)
+![Opening a single model file in Renderit](https://raw.githubusercontent.com/Praful-Joshi/Renderit/main/vscode-extension/docs/images/individual_file_support.gif)
 
 ## Supported formats
 

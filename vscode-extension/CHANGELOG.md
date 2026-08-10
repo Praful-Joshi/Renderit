@@ -5,6 +5,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Color picker with one-click reset, for overriding a model's material color — most useful on STL, which has no material/color data of its own and always loaded as plain white (#34).
+
 ## [0.1.0] - 2026-07-22
 
 Initial release.

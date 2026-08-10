@@ -3,13 +3,17 @@ import type { Viewer, BackgroundMode, LightingPreset, RotationDegrees } from "..
 export interface PersistedState {
   scale: number;
   rotation: RotationDegrees;
+  color: string | null;
   lightingPreset: LightingPreset;
   backgroundMode: BackgroundMode;
   cameraPosition: { x: number; y: number; z: number };
   cameraTarget: { x: number; y: number; z: number };
 }
 
-type PersistableViewer = Pick<Viewer, "scale" | "rotation" | "lightingPreset" | "backgroundMode" | "camera" | "controls">;
+type PersistableViewer = Pick<
+  Viewer,
+  "scale" | "rotation" | "color" | "lightingPreset" | "backgroundMode" | "camera" | "controls"
+>;
 
 /**
  * Snapshots everything getState/setState needs to survive a webview
@@ -27,6 +31,7 @@ export function capturePersistedState(viewer: PersistableViewer): PersistedState
   return {
     scale: viewer.scale,
     rotation: viewer.rotation,
+    color: viewer.color,
     lightingPreset: viewer.lightingPreset ?? "day",
     backgroundMode: viewer.backgroundMode,
     cameraPosition: { x: viewer.camera.position.x, y: viewer.camera.position.y, z: viewer.camera.position.z },
@@ -47,12 +52,17 @@ export function restoreCameraPose(viewer: Pick<Viewer, "setCameraPose">, state: 
 }
 
 /** Must run *after* importModel() resolves — a fresh import always resets
- * scale to 1 and rotation to 0° as its new manual-adjustment baseline (see
- * Viewer.importModel's own comment), so restoring the persisted values has
- * to happen after that reset, not before it. */
-export function restoreScaleAndRotation(viewer: Pick<Viewer, "setScale" | "setRotation">, state: PersistedState): void {
+ * scale to 1, rotation to 0°, and color to null (no override) as its new
+ * manual-adjustment baseline (see Viewer.importModel's own comment), so
+ * restoring the persisted values has to happen after that reset, not before
+ * it. */
+export function restoreScaleRotationAndColor(
+  viewer: Pick<Viewer, "setScale" | "setRotation" | "setColor">,
+  state: PersistedState,
+): void {
   viewer.setScale(state.scale);
   for (const axis of Object.keys(state.rotation) as (keyof RotationDegrees)[]) {
     viewer.setRotation(axis, state.rotation[axis]);
   }
+  viewer.setColor(state.color);
 }

@@ -85,6 +85,13 @@ export class Viewer {
   private userScale = 1;
   private userRotationDegrees: RotationDegrees = { x: 0, y: 0, z: 0 };
   private currentMetadata: ModelMetadata | null = null;
+  // Captured per-material at import time (issue #34) so setColor(null) can
+  // restore each material's own original color exactly, rather than
+  // guessing a single fallback — a multi-material model has no one "default"
+  // color to revert to. Keyed by material identity, not mesh, since two
+  // meshes can share the same material instance.
+  private originalMaterialColors = new Map<THREE.Material & { color: THREE.Color }, THREE.Color>();
+  private userColor: string | null = null;
 
   constructor(options: ViewerOptions) {
     const width = options.width || options.canvas.clientWidth || 1;
@@ -176,6 +183,14 @@ export class Viewer {
     return this.currentMetadata;
   }
 
+  /** Manual color override applied on top of every colorable material, as a
+   * CSS color string (e.g. "#ff8800"), or null when no override is active
+   * and materials are showing their own original colors — see setColor().
+   * Resets to null on every importModel() call. */
+  get color(): string | null {
+    return this.userColor;
+  }
+
   /**
    * Switches scene.environment (lighting/reflections) to the given HDRI
    * Lighting preset, delegating the fetch/parse/PMREM/cache work to
@@ -231,6 +246,30 @@ export class Viewer {
   setRotation(axis: RotationAxis, degrees: number): void {
     this.userRotationDegrees[axis] = degrees;
     this.applyModelTransform();
+  }
+
+  /**
+   * Overrides every colorable material on the currently loaded model with a
+   * single flat color (issue #34 — requested for STL, which has no material/
+   * color data of its own and always loads as plain white). Pass null to
+   * clear the override and restore each material's own original color, as
+   * captured at import time. A no-op if no model is loaded yet.
+   *
+   * Applies to any material exposing a `.color` (MeshStandardMaterial,
+   * MeshPhongMaterial, etc. — every format's loader produces one of these),
+   * so on a textured model this tints the texture rather than replacing it,
+   * same as Three.js's own material.color × map behavior.
+   */
+  setColor(hex: string | null): void {
+    this.userColor = hex;
+    this.applyColor();
+  }
+
+  private applyColor(): void {
+    const override = this.userColor !== null ? new THREE.Color(this.userColor) : null;
+    for (const [material, original] of this.originalMaterialColors) {
+      material.color.copy(override ?? original);
+    }
   }
 
   /**
@@ -305,6 +344,10 @@ export class Viewer {
     this.autoOrientationQuaternion = object.quaternion.clone();
     this.userScale = 1;
     this.userRotationDegrees = { x: 0, y: 0, z: 0 };
+    this.userColor = null;
+    this.originalMaterialColors = new Map(
+      collectColorableMaterials(object).map((material) => [material, material.color.clone()]),
+    );
     this.currentMetadata = extractMetadata({ object, box, files: fileSet, fileName, format });
 
     this.scene.add(object);
@@ -365,6 +408,28 @@ export class Viewer {
     this.renderer.dispose();
     this.lightingPresetManager.dispose();
   }
+}
+
+/** Every material Three.js's loaders produce here (MeshStandardMaterial for
+ * STL/glTF/OBJ/FBX/Collada) has a `.color`, but this checks rather than
+ * assumes, so setColor() can't throw on some future/unusual material type
+ * that omits it. Deduplicated by identity — a material shared across
+ * multiple meshes (e.g. one MTL material applied to several OBJ groups)
+ * should only be captured/recolored once. */
+function collectColorableMaterials(root: THREE.Object3D): (THREE.Material & { color: THREE.Color })[] {
+  const materials = new Set<THREE.Material & { color: THREE.Color }>();
+  root.traverse((child) => {
+    const mesh = child as THREE.Mesh;
+    if (!mesh.isMesh) return;
+
+    const meshMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const material of meshMaterials) {
+      if ("color" in material && material.color instanceof THREE.Color) {
+        materials.add(material as THREE.Material & { color: THREE.Color });
+      }
+    }
+  });
+  return [...materials];
 }
 
 /** Frees GPU-side geometry/material/texture buffers so replacing the

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Viewer, type RendererLike } from "../../web/src/viewer/Viewer";
 import { LightingPresetManager, type EnvironmentProcessor } from "../../web/src/viewer/LightingPresets";
-import { capturePersistedState, restoreCameraPose, restoreScaleAndRotation, type PersistedState } from "./persistedState";
+import { capturePersistedState, restoreCameraPose, restoreScaleRotationAndColor, type PersistedState } from "./persistedState";
 
 function createStubRenderer(canvas: HTMLCanvasElement): RendererLike {
   return {
@@ -34,6 +34,7 @@ function createViewer(): Viewer {
 const baseState: PersistedState = {
   scale: 1,
   rotation: { x: 0, y: 0, z: 0 },
+  color: null,
   lightingPreset: "day",
   backgroundMode: "studio",
   cameraPosition: { x: 0, y: 0, z: 0 },
@@ -41,16 +42,18 @@ const baseState: PersistedState = {
 };
 
 describe("capturePersistedState", () => {
-  it("snapshots scale, rotation, and camera pose from a Viewer", () => {
+  it("snapshots scale, rotation, color, and camera pose from a Viewer", () => {
     const viewer = createViewer();
     viewer.setScale(2);
     viewer.setRotation("y", 45);
+    viewer.setColor("#ff0000");
     viewer.camera.position.set(1, 2, 3);
     viewer.controls.target.set(4, 5, 6);
 
     const state = capturePersistedState(viewer);
     expect(state.scale).toBe(2);
     expect(state.rotation).toEqual({ x: 0, y: 45, z: 0 });
+    expect(state.color).toBe("#ff0000");
     expect(state.cameraPosition).toEqual({ x: 1, y: 2, z: 3 });
     expect(state.cameraTarget).toEqual({ x: 4, y: 5, z: 6 });
     expect(state.backgroundMode).toBe("studio");
@@ -82,12 +85,27 @@ describe("restoreCameraPose", () => {
   });
 });
 
-describe("restoreScaleAndRotation", () => {
-  it("applies the persisted scale/rotation on top of whatever import just reset them to", () => {
+describe("restoreScaleRotationAndColor", () => {
+  it("applies the persisted scale/rotation/color on top of whatever import just reset them to", () => {
     const viewer = createViewer();
-    restoreScaleAndRotation(viewer, { ...baseState, scale: 1.5, rotation: { x: 10, y: 20, z: 30 } });
+    restoreScaleRotationAndColor(viewer, {
+      ...baseState,
+      scale: 1.5,
+      rotation: { x: 10, y: 20, z: 30 },
+      color: "#00ff00",
+    });
 
     expect(viewer.scale).toBe(1.5);
     expect(viewer.rotation).toEqual({ x: 10, y: 20, z: 30 });
+    expect(viewer.color).toBe("#00ff00");
+  });
+
+  it("restores a null color (no override) just as readily as a set one", () => {
+    const viewer = createViewer();
+    viewer.setColor("#00ff00");
+
+    restoreScaleRotationAndColor(viewer, { ...baseState, color: null });
+
+    expect(viewer.color).toBeNull();
   });
 });

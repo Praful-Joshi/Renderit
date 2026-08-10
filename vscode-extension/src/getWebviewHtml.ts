@@ -72,6 +72,13 @@ export function getWebviewHtml({ scriptUri, styleUri, cspSource, nonce, assetBas
             </div>
             <input id="rotation-z-slider" type="range" min="-180" max="180" step="1" value="0" />
           </div>
+          <div id="color-control" class="settings-color">
+            <div class="settings-slider-header">
+              <label for="color-picker">Color</label>
+              <button id="color-reset-button" type="button">Reset</button>
+            </div>
+            <input id="color-picker" type="color" value="#ffffff" />
+          </div>
           <div id="lighting-preset-toggle" class="settings-toggle" role="group" aria-label="Lighting preset">
             <button id="lighting-preset-day-button" type="button" aria-pressed="true">Day</button>
             <button id="lighting-preset-night-button" type="button" aria-pressed="false">Night</button>

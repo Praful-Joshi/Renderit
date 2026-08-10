@@ -84,6 +84,8 @@ describe("getWebviewHtml", () => {
       "rotation-x-slider",
       "rotation-y-slider",
       "rotation-z-slider",
+      "color-picker",
+      "color-reset-button",
       "lighting-preset-day-button",
       "lighting-preset-night-button",
       "background-mode-studio-button",

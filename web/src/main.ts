@@ -29,6 +29,8 @@ const rotationValues: Record<RotationAxis, HTMLOutputElement> = {
   y: requireElement<HTMLOutputElement>("#rotation-y-value"),
   z: requireElement<HTMLOutputElement>("#rotation-z-value"),
 };
+const colorPicker = requireElement<HTMLInputElement>("#color-picker");
+const colorResetButton = requireElement<HTMLButtonElement>("#color-reset-button");
 const browseButton = requireElement<HTMLButtonElement>("#browse-button");
 const fileInput = requireElement<HTMLInputElement>("#file-input");
 const browseFolderButton = requireElement<HTMLButtonElement>("#browse-folder-button");
@@ -99,9 +101,29 @@ for (const axis of Object.keys(rotationSliders) as RotationAxis[]) {
   });
 }
 
-// Viewer resets scale/rotation to their defaults on every import (a fresh
-// model's manual adjustments shouldn't carry over from the last one) — sync
-// the sliders/readouts to match after each successful import.
+colorPicker.addEventListener("input", () => {
+  viewer.setColor(colorPicker.value);
+});
+
+// Clears the override rather than picking a color — Viewer.setColor(null)
+// restores each material's own original color (issue #34), which a single
+// swatch value couldn't represent for a multi-material model anyway.
+colorResetButton.addEventListener("click", () => {
+  viewer.setColor(null);
+  syncColorControl();
+});
+
+// The picker always shows *some* swatch even with no override active, since
+// <input type="color"> can't display an empty/mixed state — falls back to
+// white, matching the neutral default every format's materials start from
+// before the visitor picks anything.
+function syncColorControl(): void {
+  colorPicker.value = viewer.color ?? "#ffffff";
+}
+
+// Viewer resets scale/rotation/color to their defaults on every import (a
+// fresh model's manual adjustments shouldn't carry over from the last one) —
+// sync the controls to match after each successful import.
 function syncScaleRotationControls(): void {
   scaleSlider.value = String(viewer.scale);
   scaleValue.textContent = viewer.scale.toFixed(2);
@@ -110,6 +132,7 @@ function syncScaleRotationControls(): void {
     rotationSliders[axis].value = String(degrees);
     rotationValues[axis].textContent = `${degrees}°`;
   }
+  syncColorControl();
 }
 
 window.addEventListener("resize", () => {

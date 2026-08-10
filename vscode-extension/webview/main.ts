@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Viewer, type BackgroundMode, type LightingPreset, type RotationAxis } from "../../web/src/viewer/Viewer";
 import { LightingPresetManager, PMREMEnvironmentProcessor } from "../../web/src/viewer/LightingPresets";
 import { filesFromRelayedEntries, type RelayedFileEntry } from "./filesFromRelayedEntries";
-import { capturePersistedState, restoreCameraPose, restoreScaleAndRotation, type PersistedState } from "./persistedState";
+import { capturePersistedState, restoreCameraPose, restoreScaleRotationAndColor, type PersistedState } from "./persistedState";
 
 declare global {
   interface Window {
@@ -56,6 +56,8 @@ const rotationValues: Record<RotationAxis, HTMLOutputElement> = {
   y: requireElement<HTMLOutputElement>("#rotation-y-value"),
   z: requireElement<HTMLOutputElement>("#rotation-z-value"),
 };
+const colorPicker = requireElement<HTMLInputElement>("#color-picker");
+const colorResetButton = requireElement<HTMLButtonElement>("#color-reset-button");
 const importError = requireElement<HTMLElement>("#import-error");
 const metadataFileName = requireElement<HTMLElement>("#metadata-file-name");
 const metadataFormat = requireElement<HTMLElement>("#metadata-format");
@@ -154,6 +156,21 @@ for (const axis of Object.keys(rotationSliders) as RotationAxis[]) {
   });
 }
 
+colorPicker.addEventListener("input", () => {
+  viewer.setColor(colorPicker.value);
+  persistState();
+});
+
+colorResetButton.addEventListener("click", () => {
+  viewer.setColor(null);
+  syncColorControl();
+  persistState();
+});
+
+function syncColorControl(): void {
+  colorPicker.value = viewer.color ?? "#ffffff";
+}
+
 function syncScaleRotationControls(): void {
   scaleSlider.value = String(viewer.scale);
   scaleValue.textContent = viewer.scale.toFixed(2);
@@ -162,6 +179,7 @@ function syncScaleRotationControls(): void {
     rotationSliders[axis].value = String(degrees);
     rotationValues[axis].textContent = `${degrees}°`;
   }
+  syncColorControl();
 }
 
 window.addEventListener("resize", () => {
@@ -201,16 +219,16 @@ async function importFiles(source: File | File[]): Promise<void> {
   importError.classList.remove("warning");
   try {
     const { missingResources } = await viewer.importModel(source);
-    // A fresh import always resets scale/rotation to their 1x/0° baseline
-    // (see Viewer.importModel's own comment) — restore the persisted
-    // adjustment on top of that reset, not before it. Background mode is
+    // A fresh import always resets scale/rotation to their 1x/0° baseline and
+    // color to null (see Viewer.importModel's own comment) — restore the
+    // persisted adjustment on top of that reset, not before it. Background mode is
     // restored separately, as soon as lighting resolves rather than waiting
     // on import (see below) — gating it here would flash the studio default
     // for however long import/parsing takes, since setLightingPreset()
     // applies whatever backgroundMode is currently active (still the
     // "studio" default at that point) internally, before import even starts.
     if (persistedState) {
-      restoreScaleAndRotation(viewer, persistedState);
+      restoreScaleRotationAndColor(viewer, persistedState);
     }
     syncScaleRotationControls();
     renderMetadataPanel();

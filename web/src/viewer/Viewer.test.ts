@@ -446,6 +446,51 @@ describe("Viewer", () => {
     });
   });
 
+  describe("setColor", () => {
+    it("is a no-op when no model has been imported yet", () => {
+      const { viewer } = createViewer();
+
+      expect(() => viewer.setColor("#ff0000")).not.toThrow();
+      expect(viewer.color).toBe("#ff0000");
+    });
+
+    it("applies the color to every colorable material on the model (fixture-box.stl: default white MeshStandardMaterial, issue #34)", async () => {
+      const { viewer } = createViewer();
+      const { model } = await viewer.importModel(loadFixture("fixture-box.stl", "application/octet-stream"));
+
+      viewer.setColor("#ff0000");
+
+      const mesh = model as THREE.Mesh;
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      expect(material.color.getHexString()).toBe("ff0000");
+      expect(viewer.color).toBe("#ff0000");
+    });
+
+    it("restores each material's own original color when cleared with null", async () => {
+      const { viewer } = createViewer();
+      const { model } = await viewer.importModel(loadFixture("fixture-box.stl", "application/octet-stream"));
+      const mesh = model as THREE.Mesh;
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      const originalHex = material.color.getHexString();
+
+      viewer.setColor("#00ff00");
+      viewer.setColor(null);
+
+      expect(material.color.getHexString()).toBe(originalHex);
+      expect(viewer.color).toBeNull();
+    });
+
+    it("resets to null (no override) when a new model is imported", async () => {
+      const { viewer } = createViewer();
+      await viewer.importModel(loadFixture("fixture-simple-box.glb", "model/gltf-binary"));
+      viewer.setColor("#ff0000");
+
+      await viewer.importModel(loadFixture("fixture-offset-box.glb", "model/gltf-binary"));
+
+      expect(viewer.color).toBeNull();
+    });
+  });
+
   describe("metadata", () => {
     it("is null before any model is imported", () => {
       const { viewer } = createViewer();

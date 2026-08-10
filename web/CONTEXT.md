@@ -36,7 +36,7 @@ The default model bundled with the site and pre-loaded into the Viewer before a 
 _Avoid_: Demo model, sample model.
 
 **Settings panel**:
-The sidebar UI outside the viewport: scale slider, rotation sliders (X/Y/Z), lighting preset toggle, background mode toggle, reset-view button.
+The sidebar UI outside the viewport: scale slider, rotation sliders (X/Y/Z), color picker with reset, lighting preset toggle, background mode toggle, reset-view button.
 
 **Metadata panel**:
 Displays file name & format, file size, triangle/vertex count, and structural details (mesh/material/texture counts, bounding-box dimensions) for the currently imported model.

@@ -2,7 +2,7 @@
   "name": "renderit-vscode",
   "displayName": "Renderit 3D Viewer",
   "description": "View 3D models (glTF/GLB, OBJ, FBX, STL, Collada) directly in VS Code.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "PrafulJoshi",
   "icon": "icon.png",
   "license": "MIT",
@@ -30,8 +30,13 @@
   "engines": {
     "vscode": "^1.57.0"
   },
-  "categories": ["Visualization"],
-  "activationEvents": ["onCustomEditor:renderit.viewer", "onCommand:renderit.openWithRenderit"],
+  "categories": [
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onCustomEditor:renderit.viewer",
+    "onCommand:renderit.openWithRenderit"
+  ],
   "main": "./out/src/extension.js",
   "contributes": {
     "customEditors": [
@@ -39,12 +44,24 @@
         "viewType": "renderit.viewer",
         "displayName": "Renderit 3D Viewer",
         "selector": [
-          { "filenamePattern": "*.gltf" },
-          { "filenamePattern": "*.glb" },
-          { "filenamePattern": "*.obj" },
-          { "filenamePattern": "*.fbx" },
-          { "filenamePattern": "*.stl" },
-          { "filenamePattern": "*.dae" }
+          {
+            "filenamePattern": "*.gltf"
+          },
+          {
+            "filenamePattern": "*.glb"
+          },
+          {
+            "filenamePattern": "*.obj"
+          },
+          {
+            "filenamePattern": "*.fbx"
+          },
+          {
+            "filenamePattern": "*.stl"
+          },
+          {
+            "filenamePattern": "*.dae"
+          }
         ],
         "priority": "default"
       }

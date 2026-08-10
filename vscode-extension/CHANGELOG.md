@@ -9,6 +9,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Color picker with one-click reset, for overriding a model's material color — most useful on STL, which has no material/color data of its own and always loaded as plain white (#34).
 
+## [0.1.1] - 2026-07-28
+
+### Fixed
+
+- Marketplace listing metadata: real publisher ID, and demo GIFs that weren't rendering on the Marketplace page (needed absolute `raw.githubusercontent.com` URLs, not relative ones).
+
 ## [0.1.0] - 2026-07-22
 
 Initial release.

@@ -2,7 +2,7 @@
   "name": "renderit-vscode",
   "displayName": "Renderit 3D Viewer",
   "description": "View 3D models (glTF/GLB, OBJ, FBX, STL, Collada) directly in VS Code.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "PrafulJoshi",
   "icon": "icon.png",
   "license": "MIT",
